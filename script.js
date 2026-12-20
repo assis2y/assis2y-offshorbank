@@ -19,6 +19,7 @@ let operationKind = "transfer";
 let operationIdempotencyKey = "";
 let accountState = null;
 let transactionsState = [];
+let transactionFilter = "all";
 
 const currency = new Intl.NumberFormat("pt-BR", {
   style: "currency",
@@ -78,10 +79,9 @@ function setAuthMode(createAccount) {
 
 function setBalance(cents) {
   balanceElement.textContent = balanceVisible ? currency.format(cents / 100) : "R$ ••••••";
-  document.querySelector("#eyeButton").setAttribute(
-    "aria-label",
-    balanceVisible ? "Ocultar saldo" : "Mostrar saldo",
-  );
+  const label = balanceVisible ? "Ocultar saldo" : "Mostrar saldo";
+  document.querySelector("#eyeButton").setAttribute("aria-label", label);
+  document.querySelector("#toggleBalanceSetting").textContent = label;
 }
 
 function transactionKindLabel(transaction) {
@@ -92,11 +92,13 @@ function transactionKindLabel(transaction) {
   return "Movimentação";
 }
 
-function renderTransactions(transactions) {
-  const container = document.querySelector("#transactions");
+function renderTransactions(transactions, target = "#transactions", filter = "all") {
+  const container = document.querySelector(target);
+  if (!container) return;
   container.replaceChildren();
   const query = document.querySelector("#searchInput").value.toLowerCase().trim();
   const filtered = transactions.filter((item) =>
+    (filter === "all" || item.direction === filter) &&
     `${item.description} ${transactionKindLabel(item)}`.toLowerCase().includes(query),
   );
   if (filtered.length === 0) {
@@ -140,6 +142,17 @@ function updateDashboard(data) {
   document.querySelector("#greetingName").textContent = firstName;
   document.querySelector("#profileName").textContent = name;
   document.querySelector("#profileEmail").textContent = data.user.email;
+  document.querySelector("#profilePageName").textContent = name;
+  document.querySelector("#profilePageEmail").textContent = data.user.email;
+  document.querySelector("#profilePageAccount").textContent = `•••• ${data.account.number}`;
+  document.querySelector("#profileAvatar").textContent = name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toLocaleUpperCase("pt-BR");
+  document.querySelector("#cardsPageName").textContent = name.toLocaleUpperCase("pt-BR");
   document.querySelector("#cardName").textContent = name.toLocaleUpperCase("pt-BR");
   document.querySelector("#accountNumber").textContent = `•••• ${data.account.number}`;
   setBalance(data.account.balanceCents);
@@ -157,8 +170,42 @@ function updateDashboard(data) {
   document.querySelector(".active-dot").style.background = data.account.cardActive ? "#a6c348" : "#e58a64";
   document.querySelector(".card-controls span:nth-child(2)").textContent =
     data.account.cardActive ? "Cartão demo ativo" : "Cartão demo bloqueado";
-  renderTransactions(transactionsState);
+  document.querySelector("#cardsPageStatus").textContent = data.account.cardActive ? "ATIVO" : "BLOQUEADO";
+  document.querySelector("#cardsPageStatusLabel").textContent =
+    data.account.cardActive ? "Cartão demo ativo" : "Cartão demo bloqueado";
+  document.querySelector("#manageCardButton").textContent = data.account.cardActive ? "Bloquear" : "Desbloquear";
+  renderTransactions(transactionsState.slice(0, 4));
+  renderTransactions(transactionsState, "#allTransactions", transactionFilter);
   setAuthenticated(true);
+}
+
+const pages = {
+  "Visão geral": "overviewPage",
+  "Cartões": "cardsPage",
+  "Transações": "transactionsPage",
+  "Pagamentos": "paymentsPage",
+  "Investimentos": "investmentsPage",
+  "Perfil": "profilePage",
+  "Configurações": "settingsPage",
+  "Ajuda e suporte": "supportPage",
+};
+
+function showPage(section) {
+  const pageId = pages[section];
+  if (!pageId) return;
+  document.querySelectorAll(".page-view").forEach((page) => {
+    page.hidden = page.id !== pageId;
+  });
+  document.querySelectorAll(".nav-item[data-section]").forEach((item) => {
+    item.classList.toggle("active", item.dataset.section === section);
+  });
+  document.querySelector(".profile").classList.toggle("active", section === "Perfil");
+  document.querySelector("#topbarEyebrow").textContent = section === "Visão geral" ? "Bom dia," : "OffshoreBank · Demo";
+  document.querySelector("#greetingName").textContent =
+    section === "Visão geral" ? document.querySelector("#profileName").textContent.trim().split(/\s+/)[0] : section;
+  document.querySelector(".search").hidden = !["Visão geral", "Transações"].includes(section);
+  sidebar.classList.remove("open");
+  if (section === "Ajuda e suporte") loadSupportTickets();
 }
 
 async function loadSession() {
@@ -170,6 +217,7 @@ async function loadSession() {
     }
     csrfToken = session.csrfToken;
     updateDashboard(session);
+    showPage("Visão geral");
   } catch (error) {
     setAuthenticated(false);
     authError.textContent = error.message;
@@ -250,6 +298,12 @@ document.querySelector("#rechargeButton").addEventListener("click", () => openOp
 document.querySelector("#depositButton").addEventListener("click", () => {
   showToast("Depósitos reais não estão disponíveis no ambiente demonstrativo.");
 });
+document.querySelector("#paymentPageButton").addEventListener("click", () => openOperation("payment"));
+document.querySelector("#transferPageButton").addEventListener("click", () => openOperation("transfer"));
+document.querySelector("#rechargePageButton").addEventListener("click", () => openOperation("recharge"));
+document.querySelector("#depositPageButton").addEventListener("click", () => {
+  showToast("Depósitos reais não estão disponíveis no ambiente demonstrativo.");
+});
 document.querySelector("#closeModal").addEventListener("click", closeOperation);
 transferModal.addEventListener("click", (event) => {
   if (event.target === transferModal) closeOperation();
@@ -289,28 +343,100 @@ transferForm.addEventListener("submit", async (event) => {
   }
 });
 
-document.querySelectorAll(".nav-item").forEach((item) => {
-  item.addEventListener("click", () => {
-    document.querySelectorAll(".nav-item").forEach((navItem) => navItem.classList.remove("active"));
-    item.classList.add("active");
-    sidebar.classList.remove("open");
-    if (item.dataset.section !== "Visão geral") {
-      const notices = {
-        "Cartões": "Cartão apenas demonstrativo; não há emissão ou rede de pagamentos.",
-        "Transações": "O histórico contém apenas operações registradas neste navegador.",
-        "Pagamentos": "Pagamentos externos não estão conectados.",
-        "Investimentos": "Investimentos não estão disponíveis nesta demonstração.",
-        "Configurações": "Para sair, use o botão no rodapé do menu.",
-      };
-      showToast(notices[item.dataset.section] || `${item.dataset.section} selecionado`);
-    }
-  });
+function renderSupportTickets(tickets) {
+  const container = document.querySelector("#supportTickets");
+  container.replaceChildren();
+  if (tickets.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "transactions-empty";
+    empty.textContent = "Você ainda não registrou chamados demonstrativos.";
+    container.append(empty);
+    return;
+  }
+  const categories = { conta: "Conta", cartao: "Cartão", pagamento: "Pagamento", outro: "Outro" };
+  const dateFormatter = new Intl.DateTimeFormat("pt-BR", { dateStyle: "medium", timeStyle: "short" });
+  for (const ticket of tickets) {
+    const card = document.createElement("article");
+    card.className = "support-ticket";
+    const heading = document.createElement("div");
+    heading.className = "ticket-heading";
+    const title = document.createElement("strong");
+    title.textContent = ticket.subject;
+    const status = document.createElement("span");
+    status.textContent = "Salvo localmente";
+    heading.append(title, status);
+    const metadata = document.createElement("p");
+    metadata.textContent = `${categories[ticket.category] || "Outro"} · ${dateFormatter.format(new Date(ticket.createdAt))}`;
+    const message = document.createElement("p");
+    message.textContent = ticket.message;
+    card.append(heading, metadata, message);
+    container.append(card);
+  }
+}
+
+async function loadSupportTickets() {
+  const container = document.querySelector("#supportTickets");
+  const errorMessage = document.querySelector("#supportError");
+  container.textContent = "Carregando chamados…";
+  errorMessage.hidden = true;
+  try {
+    const result = await request("/api/support");
+    renderSupportTickets(result.tickets);
+  } catch (error) {
+    container.textContent = "";
+    errorMessage.textContent = error.message;
+    errorMessage.hidden = false;
+  }
+}
+
+document.querySelector("#supportForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const submit = document.querySelector("#supportSubmit");
+  const errorMessage = document.querySelector("#supportError");
+  submit.disabled = true;
+  errorMessage.hidden = true;
+  try {
+    await request("/api/support", {
+      method: "POST",
+      authenticated: true,
+      body: {
+        category: document.querySelector("#supportCategory").value,
+        subject: document.querySelector("#supportSubject").value.trim(),
+        message: document.querySelector("#supportMessage").value.trim(),
+      },
+    });
+    document.querySelector("#supportForm").reset();
+    await loadSupportTickets();
+    showToast("Chamado salvo somente neste ambiente local.");
+  } catch (error) {
+    errorMessage.textContent = error.message;
+    errorMessage.hidden = false;
+  } finally {
+    submit.disabled = false;
+  }
+});
+
+document.querySelectorAll(".nav-item[data-section]").forEach((item) => {
+  item.addEventListener("click", () => showPage(item.dataset.section));
 });
 
 document.querySelector("#menuButton").addEventListener("click", () => sidebar.classList.toggle("open"));
-document.querySelector("#searchInput").addEventListener("input", () => renderTransactions(transactionsState));
+document.querySelector("#searchInput").addEventListener("input", () => {
+  renderTransactions(transactionsState.slice(0, 4));
+  renderTransactions(transactionsState, "#allTransactions", transactionFilter);
+});
 
-document.querySelector("#blockCard").addEventListener("click", async () => {
+document.querySelectorAll("[data-filter]").forEach((button) => {
+  button.addEventListener("click", () => {
+    transactionFilter = button.dataset.filter;
+    document.querySelectorAll("[data-filter]").forEach((filterButton) => {
+      filterButton.classList.toggle("active", filterButton === button);
+    });
+    renderTransactions(transactionsState, "#allTransactions", transactionFilter);
+  });
+});
+
+async function toggleCard() {
   if (!accountState) return;
   try {
     const result = await request("/api/card", {
@@ -319,27 +445,51 @@ document.querySelector("#blockCard").addEventListener("click", async () => {
       body: { active: !accountState.cardActive },
     });
     accountState.cardActive = result.active;
-    updateDashboard({ user: { name: document.querySelector("#profileName").textContent, email: document.querySelector("#profileEmail").textContent }, account: accountState, transactions: transactionsState });
+    updateDashboard({
+      user: {
+        name: document.querySelector("#profileName").textContent,
+        email: document.querySelector("#profileEmail").textContent,
+      },
+      account: accountState,
+      transactions: transactionsState,
+    });
     showToast(result.active ? "Cartão demonstrativo desbloqueado." : "Cartão demonstrativo bloqueado.");
   } catch (error) {
     showToast(error.message);
   }
-});
+}
 
-document.querySelector(".profile").addEventListener("click", async () => {
+document.querySelector("#blockCard").addEventListener("click", toggleCard);
+document.querySelector("#manageCardButton").addEventListener("click", toggleCard);
+
+async function logout() {
   try {
     await request("/api/logout", { method: "POST", authenticated: true, body: {} });
     setAuthenticated(false);
     setAuthMode(false);
-    showToast("Sessão encerrada.");
   } catch (error) {
     showToast(error.message);
   }
+}
+
+document.querySelector("#logoutButton").addEventListener("click", logout);
+document.querySelector("#settingsLogoutButton").addEventListener("click", logout);
+document.querySelector(".profile").addEventListener("click", () => showPage("Perfil"));
+document.querySelector("#toggleBalanceSetting").addEventListener("click", () => {
+  balanceVisible = !balanceVisible;
+  if (accountState) setBalance(accountState.balanceCents);
+});
+document.querySelector("#copyProfileAccount").addEventListener("click", async () => {
+  if (!accountState) return;
+  try {
+    await navigator.clipboard.writeText(accountState.number);
+    showToast("Identificador demonstrativo copiado.");
+  } catch {
+    showToast("Não foi possível acessar a área de transferência.");
+  }
 });
 
-document.querySelector("#viewAll").addEventListener("click", () => {
-  document.querySelector("#transactions").scrollIntoView({ behavior: "smooth", block: "nearest" });
-});
+document.querySelector("#viewAll").addEventListener("click", () => showPage("Transações"));
 
 setAuthMode(false);
 loadSession();

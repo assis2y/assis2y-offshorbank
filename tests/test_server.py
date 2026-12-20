@@ -157,6 +157,34 @@ class OffshoreBankAPITests(unittest.TestCase):
         _, session = self.call("/api/session")
         self.assertFalse(session["authenticated"])
 
+    def test_support_tickets_are_validated_and_scoped_to_the_demo_account(self):
+        self.register()
+        payload = {
+            "category": "conta",
+            "subject": "Dúvida de demonstração",
+            "message": "Como funciona o saldo fictício?",
+        }
+        status, created = self.call("/api/support", "POST", payload, self.auth_headers())
+        list_status, tickets = self.call("/api/support")
+        self.assertEqual(status, 201)
+        self.assertEqual(list_status, 200)
+        self.assertEqual(created["ticket"]["subject"], payload["subject"])
+        self.assertEqual(tickets["tickets"][0]["message"], payload["message"])
+
+        payload["category"] = "fraude"
+        status, error = self.call(
+            "/api/support",
+            "POST",
+            payload,
+            self.auth_headers(),
+            allow_error=True,
+        )
+        self.assertEqual(status, 400)
+        self.assertIn("categoria", error["error"])
+        self.call("/api/logout", "POST", {}, self.auth_headers())
+        status, _ = self.call("/api/support", allow_error=True)
+        self.assertEqual(status, 401)
+
     def test_rejects_cross_origin_authentication_and_invalid_registration(self):
         self.origin = "https://attacker.example"
         status, _ = self.call(

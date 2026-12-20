@@ -73,6 +73,10 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v12H4V7Zm4-3h8v3M8 12h8M8 15h5"/></svg>
           <span>Pagamentos</span>
         </button>
+        <button class="nav-item" data-section="Ajuda e suporte">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-1 .9-1.7 1.2-1.7 2.7M12 17h.01"/></svg>
+          <span>Ajuda e suporte</span>
+        </button>
         <button class="nav-item" data-section="Investimentos">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18l5-5 4 3 7-8"/><path d="M15 8h5v5"/></svg>
           <span>Investimentos</span>
@@ -90,7 +94,11 @@
             <strong id="profileName">Conta demonstrativa</strong>
             <small id="profileEmail">Sessão segura</small>
           </span>
-          <span class="logout-label">Sair</span>
+          <span class="logout-label">Perfil</span>
+        </button>
+        <button class="logout-button" id="logoutButton">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
+          <span>Sair da conta</span>
         </button>
       </div>
     </aside>
@@ -101,7 +109,7 @@
           <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
         <div>
-          <p>Bom dia,</p>
+          <p id="topbarEyebrow">Bom dia,</p>
           <h1 id="greetingName">Olá</h1>
         </div>
         <div class="top-actions">
@@ -117,6 +125,7 @@
       </header>
 
       <section class="content">
+        <div class="page-view" id="overviewPage">
         <div class="summary-grid">
           <article class="balance-card">
             <div class="balance-heading">
@@ -229,6 +238,190 @@
             </div>
           </aside>
         </div>
+        </div>
+
+        <section class="page-view" id="cardsPage" hidden>
+          <div class="page-heading">
+            <p>Seus cartões</p>
+            <h2>Cartão demonstrativo</h2>
+            <span>Este cartão é apenas visual; não pode ser usado para compras.</span>
+          </div>
+          <div class="page-grid">
+            <article class="page-panel card-detail-panel">
+              <div class="bank-card">
+                <div class="card-top"><span class="card-chip"></span><span class="card-brand">DEMO</span></div>
+                <div class="card-number">•••• •••• •••• 4821</div>
+                <div class="card-bottom">
+                  <div><span>Nome</span><strong id="cardsPageName">USUÁRIO DEMO</strong></div>
+                  <div><span>Status</span><strong id="cardsPageStatus">ATIVO</strong></div>
+                </div>
+              </div>
+              <div class="card-controls">
+                <span class="active-dot"></span>
+                <span id="cardsPageStatusLabel">Cartão demo ativo</span>
+                <button id="manageCardButton">Bloquear</button>
+              </div>
+            </article>
+            <article class="page-panel information-panel">
+              <span class="panel-kicker">Sobre este cartão</span>
+              <h3>Sem emissão ou rede de pagamentos</h3>
+              <p>O cartão exibido não possui número válido, chip funcional ou conexão com uma bandeira. O bloqueio altera somente o estado salvo nesta demonstração.</p>
+              <div class="info-row"><span>Categoria</span><strong>Cartão demo</strong></div>
+              <div class="info-row"><span>Compras</span><strong>Desativadas</strong></div>
+              <div class="info-row"><span>Validade real</span><strong>Não se aplica</strong></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="page-view" id="transactionsPage" hidden>
+          <div class="page-heading">
+            <p>Seu histórico</p>
+            <h2>Todas as movimentações</h2>
+            <span>Histórico local da conta demonstrativa.</span>
+          </div>
+          <section class="page-panel history-panel">
+            <div class="filter-tabs" role="group" aria-label="Filtrar movimentações">
+              <button class="filter-tab active" data-filter="all">Todas</button>
+              <button class="filter-tab" data-filter="in">Entradas</button>
+              <button class="filter-tab" data-filter="out">Saídas</button>
+            </div>
+            <div class="transactions full-transactions" id="allTransactions" aria-live="polite"></div>
+          </section>
+        </section>
+
+        <section class="page-view" id="paymentsPage" hidden>
+          <div class="page-heading">
+            <p>Operações locais</p>
+            <h2>Pagamentos e recargas</h2>
+            <span>As ações abaixo apenas atualizam seu livro demonstrativo.</span>
+          </div>
+          <div class="page-grid payment-options">
+            <article class="page-panel payment-option">
+              <span class="option-icon">R$</span>
+              <h3>Pagar uma conta</h3>
+              <p>Registre um pagamento de teste e veja o lançamento no seu histórico local.</p>
+              <button class="submit-button" id="paymentPageButton">Simular pagamento</button>
+            </article>
+            <article class="page-panel payment-option">
+              <span class="option-icon">↗</span>
+              <h3>Transferir</h3>
+              <p>Faça uma transferência fictícia para testar os limites e a atualização do saldo demo.</p>
+              <button class="submit-button" id="transferPageButton">Simular transferência</button>
+            </article>
+            <article class="page-panel payment-option">
+              <span class="option-icon">＋</span>
+              <h3>Recarga de celular</h3>
+              <p>Registre uma recarga demonstrativa. Nenhuma operadora será contatada.</p>
+              <button class="submit-button" id="rechargePageButton">Simular recarga</button>
+            </article>
+            <article class="page-panel payment-option disabled-option">
+              <span class="option-icon">↓</span>
+              <h3>Adicionar saldo</h3>
+              <p>Depósitos e créditos reais não estão disponíveis nesta demonstração.</p>
+              <button class="submit-button" id="depositPageButton">Indisponível</button>
+            </article>
+          </div>
+        </section>
+
+        <section class="page-view" id="investmentsPage" hidden>
+          <div class="page-heading">
+            <p>Investimentos</p>
+            <h2>Em breve</h2>
+            <span>Esta demonstração não oferece produtos de investimento ou aconselhamento financeiro.</span>
+          </div>
+          <article class="page-panel information-panel">
+            <span class="panel-kicker">Indisponível neste MVP</span>
+            <h3>Sem cotações, ordens ou custódia</h3>
+            <p>Nenhuma operação ou recomendação é feita aqui. Serviços de investimento exigem parceiros autorizados e controles regulatórios específicos.</p>
+          </article>
+        </section>
+
+        <section class="page-view" id="profilePage" hidden>
+          <div class="page-heading">
+            <p>Dados da conta</p>
+            <h2>Seu perfil</h2>
+            <span>Informações cadastradas apenas neste ambiente local.</span>
+          </div>
+          <div class="page-grid">
+            <article class="page-panel">
+              <span class="panel-kicker">Perfil demonstrativo</span>
+              <div class="profile-detail"><span class="avatar large-avatar" id="profileAvatar">RM</span><div><h3 id="profilePageName">Usuário</h3><span>Conta de demonstração</span></div></div>
+              <div class="info-row"><span>E-mail</span><strong id="profilePageEmail"></strong></div>
+              <div class="info-row"><span>Verificação de identidade</span><strong>Não realizada</strong></div>
+              <div class="info-row"><span>Tipo da conta</span><strong>Local / demonstrativa</strong></div>
+            </article>
+            <article class="page-panel information-panel">
+              <span class="panel-kicker">Conta</span>
+              <h3>Dados sem validade bancária</h3>
+              <p>O identificador abaixo é gerado localmente e não corresponde a uma conta em uma instituição financeira.</p>
+              <div class="info-row"><span>Identificador demo</span><strong id="profilePageAccount"></strong></div>
+              <button class="secondary-button" id="copyProfileAccount">Copiar identificador</button>
+            </article>
+          </div>
+        </section>
+
+        <section class="page-view" id="settingsPage" hidden>
+          <div class="page-heading">
+            <p>Preferências</p>
+            <h2>Configurações</h2>
+            <span>Controles para esta sessão demonstrativa.</span>
+          </div>
+          <div class="page-panel settings-panel">
+            <div class="setting-row">
+              <div><strong>Privacidade do saldo</strong><span>Ocultar ou exibir o saldo no painel.</span></div>
+              <button class="secondary-button" id="toggleBalanceSetting">Ocultar saldo</button>
+            </div>
+            <div class="setting-row">
+              <div><strong>Sessão</strong><span>A sessão expira automaticamente após 12 horas.</span></div>
+              <button class="secondary-button danger-button" id="settingsLogoutButton">Sair da conta</button>
+            </div>
+            <p class="settings-note">Não há recuperação de senha, verificação de identidade, notificações financeiras ou integrações externas neste MVP.</p>
+          </div>
+        </section>
+
+        <section class="page-view" id="supportPage" hidden>
+          <div class="page-heading">
+            <p>Estamos aqui para ajudar</p>
+            <h2>Ajuda e suporte</h2>
+            <span>Mensagens ficam salvas somente neste banco local; ninguém recebe ou responde aos chamados.</span>
+          </div>
+          <div class="page-grid support-grid">
+            <article class="page-panel support-form-panel">
+              <span class="panel-kicker">Novo chamado demo</span>
+              <h3>Conte como podemos ajudar</h3>
+              <form id="supportForm">
+                <label>Assunto
+                  <select id="supportCategory" required>
+                    <option value="conta">Conta</option>
+                    <option value="cartao">Cartão</option>
+                    <option value="pagamento">Pagamento simulado</option>
+                    <option value="outro">Outro</option>
+                  </select>
+                </label>
+                <label>Título
+                  <input id="supportSubject" type="text" minlength="2" maxlength="80" required placeholder="Resumo do pedido" />
+                </label>
+                <label>Mensagem
+                  <textarea id="supportMessage" minlength="10" maxlength="2000" rows="5" required placeholder="Descreva sua dúvida (não inclua senha ou dados financeiros reais)"></textarea>
+                </label>
+                <p class="modal-note">Não inclua senhas, chaves PIX, números de cartão ou outros dados pessoais.</p>
+                <p class="form-error" id="supportError" role="alert" hidden></p>
+                <button class="submit-button" id="supportSubmit" type="submit">Salvar chamado local</button>
+              </form>
+            </article>
+            <article class="page-panel faq-panel">
+              <span class="panel-kicker">Perguntas frequentes</span>
+              <details><summary>Este app movimenta dinheiro?</summary><p>Não. Transferências, pagamentos e recargas alteram somente o saldo fictício e o histórico local.</p></details>
+              <details><summary>O cartão pode ser usado?</summary><p>Não existe cartão emitido. A tela e o controle de bloqueio são demonstrativos.</p></details>
+              <details><summary>Como apago meus dados?</summary><p>Este MVP usa um banco SQLite no computador que executa o servidor. Pare o servidor e remova o arquivo de banco apenas se não precisar mais dos dados locais.</p></details>
+              <details><summary>Alguém responde aos chamados?</summary><p>Não. Chamados são registros locais para testar o fluxo; nenhum serviço de suporte está conectado.</p></details>
+            </article>
+          </div>
+          <section class="page-panel support-tickets-panel">
+            <div class="panel-heading"><div><p>Seus registros locais</p><h3>Chamados recentes</h3></div></div>
+            <div id="supportTickets" class="support-tickets" aria-live="polite"></div>
+          </section>
+        </section>
       </section>
     </main>
 

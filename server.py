@@ -90,6 +90,17 @@ def initialize_database(path=DATABASE):
                 csrf_token TEXT NOT NULL,
                 expires_at INTEGER NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS support_tickets (
+                id INTEGER PRIMARY KEY,
+                account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+                category TEXT NOT NULL CHECK(category IN ('conta', 'cartao', 'pagamento', 'outro')),
+                subject TEXT NOT NULL,
+                message TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'aberto' CHECK(status = 'aberto'),
+                created_at TEXT NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS support_tickets_account_created
+                ON support_tickets(account_id, created_at DESC);
             """
         )
         connection.execute("DELETE FROM sessions WHERE expires_at <= ?", (int(time.time()),))
@@ -281,6 +292,35 @@ class AppHandler(BaseHTTPRequestHandler):
                     },
                 )
                 return
+            if path == "/api/support":
+                if session is None:
+                    self.send_error_json(HTTPStatus.UNAUTHORIZED, "Entre na sua conta para continuar.")
+                    return
+                tickets = connection.execute(
+                    """
+                    SELECT id, category, subject, message, status, created_at
+                    FROM support_tickets WHERE account_id = ?
+                    ORDER BY created_at DESC, id DESC LIMIT 20
+                    """,
+                    (session[1]["account_id"],),
+                ).fetchall()
+                self.send_json(
+                    HTTPStatus.OK,
+                    {
+                        "tickets": [
+                            {
+                                "id": ticket["id"],
+                                "category": ticket["category"],
+                                "subject": ticket["subject"],
+                                "message": ticket["message"],
+                                "status": ticket["status"],
+                                "createdAt": ticket["created_at"],
+                            }
+                            for ticket in tickets
+                        ]
+                    },
+                )
+                return
             if path == "/api/health":
                 self.send_json(HTTPStatus.OK, {"ok": True, "mode": "demo"})
                 return
@@ -318,6 +358,9 @@ class AppHandler(BaseHTTPRequestHandler):
                 return
             if path == "/api/card":
                 self.handle_card(connection, session[1])
+                return
+            if path == "/api/support":
+                self.handle_support_ticket(connection, session[1])
                 return
             self.send_error_json(HTTPStatus.NOT_FOUND, "Endpoint não encontrado.")
 
@@ -381,7 +424,16 @@ class AppHandler(BaseHTTPRequestHandler):
                             (cursor.lastrowid, INITIAL_BALANCE_CENTS, iso_now()),
                         )
                 except sqlite3.IntegrityError:
-                    self.send_error_json(HTTPStatus.CONFLICT, "Já existe uma conta com esse e-mail.")
+                    duplicate = connection.execute(
+                        "SELECT 1 FROM users WHERE email = ?", (email,)
+                    ).fetchone()
+                    if duplicate:
+                        self.send_error_json(HTTPStatus.CONFLICT, "Já existe uma conta com esse e-mail.")
+                    else:
+                        self.send_error_json(
+                            HTTPStatus.INTERNAL_SERVER_ERROR,
+                            "Não foi possível criar a conta demonstrativa. Tente novamente.",
+                        )
                     return
             else:
                 row = connection.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
@@ -510,6 +562,66 @@ class AppHandler(BaseHTTPRequestHandler):
         )
         connection.commit()
         self.send_json(HTTPStatus.OK, {"active": payload["active"]})
+
+    def handle_support_ticket(self, connection, account):
+        try:
+            payload = self.read_json()
+        except ValueError as error:
+            self.send_error_json(HTTPStatus.BAD_REQUEST, str(error))
+            return
+        category = payload.get("category")
+        subject = payload.get("subject")
+        message = payload.get("message")
+        if category not in ("conta", "cartao", "pagamento", "outro"):
+            self.send_error_json(HTTPStatus.BAD_REQUEST, "Selecione uma categoria válida.")
+            return
+        if not isinstance(subject, str) or not 2 <= len(subject.strip()) <= 80:
+            self.send_error_json(HTTPStatus.BAD_REQUEST, "O título deve ter entre 2 e 80 caracteres.")
+            return
+        if not isinstance(message, str) or not 10 <= len(message.strip()) <= 2000:
+            self.send_error_json(HTTPStatus.BAD_REQUEST, "A mensagem deve ter entre 10 e 2.000 caracteres.")
+            return
+        today_count = connection.execute(
+            "SELECT COUNT(*) FROM support_tickets WHERE account_id = ? AND date(created_at) = date('now')",
+            (account["account_id"],),
+        ).fetchone()[0]
+        if today_count >= 5:
+            self.send_error_json(HTTPStatus.TOO_MANY_REQUESTS, "Limite de 5 chamados demonstrativos por dia atingido.")
+            return
+        cursor = connection.execute(
+            """
+            INSERT INTO support_tickets(account_id, category, subject, message, created_at)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (
+                account["account_id"],
+                category,
+                subject.strip(),
+                message.strip(),
+                iso_now(),
+            ),
+        )
+        connection.commit()
+        ticket = connection.execute(
+            """
+            SELECT id, category, subject, message, status, created_at
+            FROM support_tickets WHERE id = ?
+            """,
+            (cursor.lastrowid,),
+        ).fetchone()
+        self.send_json(
+            HTTPStatus.CREATED,
+            {
+                "ticket": {
+                    "id": ticket["id"],
+                    "category": ticket["category"],
+                    "subject": ticket["subject"],
+                    "message": ticket["message"],
+                    "status": ticket["status"],
+                    "createdAt": ticket["created_at"],
+                }
+            },
+        )
 
     def serve_static(self, path):
         if path == "/":
