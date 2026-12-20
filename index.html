@@ -8,6 +8,46 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
+    <section class="auth-screen" id="authScreen" aria-labelledby="authTitle" hidden>
+      <a class="brand auth-brand" href="#" aria-label="OffshoreBank início">
+        <span class="brand-mark"><span></span><span></span><span></span></span>
+        <span>offshore<span>bank</span></span>
+      </a>
+      <div class="auth-card">
+        <div class="auth-tabs" role="tablist" aria-label="Acesso à conta">
+          <button class="auth-tab active" id="loginTab" type="button" role="tab" aria-selected="true">Entrar</button>
+          <button class="auth-tab" id="registerTab" type="button" role="tab" aria-selected="false">Criar conta</button>
+        </div>
+        <div class="auth-intro">
+          <p>Seu dinheiro, do seu jeito</p>
+          <h1 id="authTitle">Bem-vindo de volta</h1>
+          <span>Acesse sua conta demonstrativa OffshoreBank.</span>
+        </div>
+        <form id="authForm">
+          <label id="nameField" hidden>
+            Nome completo
+            <input id="authName" name="name" autocomplete="name" maxlength="80" />
+          </label>
+          <label>
+            E-mail
+            <input id="authEmail" name="email" type="email" autocomplete="email" required maxlength="254" />
+          </label>
+          <label>
+            Senha
+            <input id="authPassword" name="password" type="password" autocomplete="current-password" required minlength="12" maxlength="256" />
+            <small>Mínimo de 12 caracteres</small>
+          </label>
+          <p class="form-error" id="authError" role="alert" hidden></p>
+          <button class="submit-button" id="authSubmit" type="submit">Entrar</button>
+        </form>
+        <p class="auth-disclaimer">Ambiente demonstrativo. Não conecte dados reais nem use como instituição financeira.</p>
+      </div>
+    </section>
+
+    <div class="demo-banner">
+      <span class="demo-pulse"></span>
+      Ambiente de demonstração — não movimenta dinheiro real
+    </div>
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="#" aria-label="OffshoreBank início">
         <span class="brand-mark">
@@ -47,10 +87,10 @@
         <button class="profile">
           <span class="avatar">RM</span>
           <span class="profile-copy">
-            <strong>Ricardo Martins</strong>
-            <small>Conta Premium</small>
+            <strong id="profileName">Conta demonstrativa</strong>
+            <small id="profileEmail">Sessão segura</small>
           </span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          <span class="logout-label">Sair</span>
         </button>
       </div>
     </aside>
@@ -62,7 +102,7 @@
         </button>
         <div>
           <p>Bom dia,</p>
-          <h1>Ricardo</h1>
+          <h1 id="greetingName">Olá</h1>
         </div>
         <div class="top-actions">
           <label class="search">
@@ -82,7 +122,7 @@
             <div class="balance-heading">
               <div>
                 <p>Saldo disponível</p>
-                <h2 id="balance">R$ 48.256,80</h2>
+                <h2 id="balance">R$ 0,00</h2>
               </div>
               <button class="eye-button" id="eyeButton" aria-label="Ocultar saldo">
                 <svg viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
@@ -91,7 +131,7 @@
             <div class="account-row">
               <div>
                 <span>Conta</span>
-                <strong>•••• 4821</strong>
+                <strong id="accountNumber">•••• ••••</strong>
               </div>
               <button id="copyAccount" aria-label="Copiar conta">
                 <svg viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
@@ -102,23 +142,19 @@
           <article class="income-card">
             <div class="metric-heading">
               <span>Entradas</span>
-              <span class="metric-change positive">+12,5%</span>
+              <span class="metric-change">Demo</span>
             </div>
-            <strong>R$ 12.480,00</strong>
-            <div class="spark-bars" aria-label="Entradas dos últimos 7 dias">
-              <i style="--h:38%"></i><i style="--h:55%"></i><i style="--h:44%"></i><i style="--h:68%"></i><i style="--h:58%"></i><i style="--h:82%"></i><i class="highlight" style="--h:74%"></i>
-            </div>
+            <strong id="incomeTotal">R$ 0,00</strong>
+            <span class="metric-footnote">Movimentações deste mês</span>
           </article>
 
           <article class="expense-card">
             <div class="metric-heading">
               <span>Saídas</span>
-              <span class="metric-change negative">-4,2%</span>
+              <span class="metric-change">Demo</span>
             </div>
-            <strong>R$ 7.942,30</strong>
-            <div class="spark-bars orange" aria-label="Saídas dos últimos 7 dias">
-              <i style="--h:62%"></i><i style="--h:48%"></i><i style="--h:70%"></i><i style="--h:54%"></i><i style="--h:78%"></i><i style="--h:43%"></i><i class="highlight" style="--h:58%"></i>
-            </div>
+            <strong id="expenseTotal">R$ 0,00</strong>
+            <span class="metric-footnote">Movimentações deste mês</span>
           </article>
         </div>
 
@@ -129,19 +165,19 @@
             </span>
             Transferir
           </button>
-          <button class="action-button" data-toast="Área de pagamento PIX">
+          <button class="action-button" id="paymentButton">
             <span class="action-icon">
               <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 8h8v8H8zM8 12h8M12 8v8"/></svg>
             </span>
             Pagar
           </button>
-          <button class="action-button" data-toast="Recarga disponível em breve">
+          <button class="action-button" id="depositButton">
             <span class="action-icon">
               <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg>
             </span>
             Depositar
           </button>
-          <button class="action-button" data-toast="Conta gerada com sucesso">
+          <button class="action-button" id="rechargeButton">
             <span class="action-icon">
               <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h3"/></svg>
             </span>
@@ -158,52 +194,7 @@
               </div>
               <button class="text-button" id="viewAll">Ver todas <span>→</span></button>
             </div>
-            <div class="transactions" id="transactions">
-              <article class="transaction" data-search="amazon mercado livre compras">
-                <span class="transaction-icon purple">
-                  <svg viewBox="0 0 24 24"><path d="M3 7h15l-2 8H6L3 7Zm4 11h.01M17 18h.01"/><path d="M7 10h8"/></svg>
-                </span>
-                <div class="transaction-info">
-                  <strong>Amazon</strong>
-                  <span>Compras</span>
-                </div>
-                <time>Hoje, 14:32</time>
-                <strong class="amount negative">- R$ 248,90</strong>
-              </article>
-              <article class="transaction" data-search="salário recebimento">
-                <span class="transaction-icon green">
-                  <svg viewBox="0 0 24 24"><path d="M12 3v18M8 7.5C8 5.6 9.8 5 12 5s4 .9 4 2.5S14.2 10 12 10s-4 1-4 3 1.8 3 4 3 4-.9 4-2.5"/></svg>
-                </span>
-                <div class="transaction-info">
-                  <strong>Salário</strong>
-                  <span>Recebimento</span>
-                </div>
-                <time>Hoje, 09:15</time>
-                <strong class="amount positive">+ R$ 8.500,00</strong>
-              </article>
-              <article class="transaction" data-search="spotify entretenimento assinatura">
-                <span class="transaction-icon dark">
-                  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M7.5 10c3-1 6.5-.5 9 1M8 13c2.5-.8 5.5-.4 7.5.8M9 16c1.8-.5 3.8-.2 5.5.6"/></svg>
-                </span>
-                <div class="transaction-info">
-                  <strong>Spotify</strong>
-                  <span>Entretenimento</span>
-                </div>
-                <time>Ontem, 18:44</time>
-                <strong class="amount negative">- R$ 21,90</strong>
-              </article>
-              <article class="transaction" data-search="transferência joão pedro">
-                <span class="transaction-icon blue">
-                  <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 20c.5-4 3-6 7-6s6.5 2 7 6"/></svg>
-                </span>
-                <div class="transaction-info">
-                  <strong>João Pedro</strong>
-                  <span>Transferência recebida</span>
-                </div>
-                <time>18 Dez, 11:20</time>
-                <strong class="amount positive">+ R$ 350,00</strong>
-              </article>
-            </div>
+            <div class="transactions" id="transactions" aria-live="polite"></div>
           </section>
 
           <aside class="cards-panel">
@@ -223,7 +214,7 @@
               <div class="card-bottom">
                 <div>
                   <span>Nome</span>
-                  <strong>RICARDO MARTINS</strong>
+                  <strong id="cardName">USUÁRIO DEMO</strong>
                 </div>
                 <div>
                   <span>Validade</span>
@@ -245,7 +236,7 @@
       <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
         <div class="modal-heading">
           <div>
-            <p>Nova transferência</p>
+            <p id="modalEyebrow">Nova transferência</p>
             <h3 id="modalTitle">Transferir dinheiro</h3>
           </div>
           <button class="modal-close" id="closeModal" aria-label="Fechar">×</button>
@@ -253,7 +244,7 @@
         <form id="transferForm">
           <label>
             Destinatário
-            <input id="recipient" type="text" placeholder="Nome ou chave PIX" required />
+            <input id="recipient" type="text" placeholder="Nome ou identificador demonstrativo" maxlength="120" required />
           </label>
           <label>
             Valor
@@ -262,6 +253,7 @@
               <input id="amount" type="number" min="0.01" step="0.01" placeholder="0,00" required />
             </div>
           </label>
+          <p class="modal-note">Esta operação será registrada somente neste ambiente de demonstração.</p>
           <button class="submit-button" type="submit">Continuar</button>
         </form>
       </div>
