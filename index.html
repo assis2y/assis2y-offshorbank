@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OffshoreBank</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23252827'/%3E%3Cpath d='M8 22V10l8 8 8-8v12' fill='none' stroke='%23d4f36d' stroke-width='3'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="OffshoreBank início">
+        <span class="brand-mark">
+          <span></span><span></span><span></span>
+        </span>
+        <span>offshore<span>bank</span></span>
+      </a>
+
+      <nav class="nav" aria-label="Menu principal">
+        <button class="nav-item active" data-section="Visão geral">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4v9Zm0 7h6v-4H4v4Zm10 0h6v-9h-6v9Zm0-16v4h6V4h-6Z"/></svg>
+          <span>Visão geral</span>
+        </button>
+        <button class="nav-item" data-section="Cartões">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h3"/></svg>
+          <span>Cartões</span>
+        </button>
+        <button class="nav-item" data-section="Transações">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h12l-3-3m3 3-3 3M17 17H5l3 3m-3-3 3-3"/></svg>
+          <span>Transações</span>
+        </button>
+        <button class="nav-item" data-section="Pagamentos">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v12H4V7Zm4-3h8v3M8 12h8M8 15h5"/></svg>
+          <span>Pagamentos</span>
+        </button>
+        <button class="nav-item" data-section="Investimentos">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18l5-5 4 3 7-8"/><path d="M15 8h5v5"/></svg>
+          <span>Investimentos</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <button class="nav-item" data-section="Configurações">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 1.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2H9.8V20a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L5 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3.8 14h-.2V9.8h.2A1.7 1.7 0 0 0 5.4 9a1.7 1.7 0 0 0-.3-1.9L5 7l1.8-1.8.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 9.8 4v-.2H14V4a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L18.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2V14H20a1.7 1.7 0 0 0-.6 1Z"/></svg>
+          <span>Configurações</span>
+        </button>
+        <button class="profile">
+          <span class="avatar">RM</span>
+          <span class="profile-copy">
+            <strong>Ricardo Martins</strong>
+            <small>Conta Premium</small>
+          </span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="menu-button" id="menuButton" aria-label="Abrir menu">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div>
+          <p>Bom dia,</p>
+          <h1>Ricardo</h1>
+        </div>
+        <div class="top-actions">
+          <label class="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>
+            <input id="searchInput" type="search" placeholder="Buscar" />
+          </label>
+          <button class="icon-button" aria-label="Notificações">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>
+            <span class="notification-dot"></span>
+          </button>
+        </div>
+      </header>
+
+      <section class="content">
+        <div class="summary-grid">
+          <article class="balance-card">
+            <div class="balance-heading">
+              <div>
+                <p>Saldo disponível</p>
+                <h2 id="balance">R$ 48.256,80</h2>
+              </div>
+              <button class="eye-button" id="eyeButton" aria-label="Ocultar saldo">
+                <svg viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+              </button>
+            </div>
+            <div class="account-row">
+              <div>
+                <span>Conta</span>
+                <strong>•••• 4821</strong>
+              </div>
+              <button id="copyAccount" aria-label="Copiar conta">
+                <svg viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+              </button>
+            </div>
+          </article>
+
+          <article class="income-card">
+            <div class="metric-heading">
+              <span>Entradas</span>
+              <span class="metric-change positive">+12,5%</span>
+            </div>
+            <strong>R$ 12.480,00</strong>
+            <div class="spark-bars" aria-label="Entradas dos últimos 7 dias">
+              <i style="--h:38%"></i><i style="--h:55%"></i><i style="--h:44%"></i><i style="--h:68%"></i><i style="--h:58%"></i><i style="--h:82%"></i><i class="highlight" style="--h:74%"></i>
+            </div>
+          </article>
+
+          <article class="expense-card">
+            <div class="metric-heading">
+              <span>Saídas</span>
+              <span class="metric-change negative">-4,2%</span>
+            </div>
+            <strong>R$ 7.942,30</strong>
+            <div class="spark-bars orange" aria-label="Saídas dos últimos 7 dias">
+              <i style="--h:62%"></i><i style="--h:48%"></i><i style="--h:70%"></i><i style="--h:54%"></i><i style="--h:78%"></i><i style="--h:43%"></i><i class="highlight" style="--h:58%"></i>
+            </div>
+          </article>
+        </div>
+
+        <div class="quick-actions" aria-label="Ações rápidas">
+          <button class="action-button primary" id="transferButton">
+            <span class="action-icon">
+              <svg viewBox="0 0 24 24"><path d="M7 7h12l-3-3m3 3-3 3M17 17H5l3 3m-3-3 3-3"/></svg>
+            </span>
+            Transferir
+          </button>
+          <button class="action-button" data-toast="Área de pagamento PIX">
+            <span class="action-icon">
+              <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 8h8v8H8zM8 12h8M12 8v8"/></svg>
+            </span>
+            Pagar
+          </button>
+          <button class="action-button" data-toast="Recarga disponível em breve">
+            <span class="action-icon">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg>
+            </span>
+            Depositar
+          </button>
+          <button class="action-button" data-toast="Conta gerada com sucesso">
+            <span class="action-icon">
+              <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h3"/></svg>
+            </span>
+            Recarga
+          </button>
+        </div>
+
+        <div class="lower-grid">
+          <section class="transactions-panel">
+            <div class="panel-heading">
+              <div>
+                <p>Movimentações</p>
+                <h3>Transações recentes</h3>
+              </div>
+              <button class="text-button" id="viewAll">Ver todas <span>→</span></button>
+            </div>
+            <div class="transactions" id="transactions">
+              <article class="transaction" data-search="amazon mercado livre compras">
+                <span class="transaction-icon purple">
+                  <svg viewBox="0 0 24 24"><path d="M3 7h15l-2 8H6L3 7Zm4 11h.01M17 18h.01"/><path d="M7 10h8"/></svg>
+                </span>
+                <div class="transaction-info">
+                  <strong>Amazon</strong>
+                  <span>Compras</span>
+                </div>
+                <time>Hoje, 14:32</time>
+                <strong class="amount negative">- R$ 248,90</strong>
+              </article>
+              <article class="transaction" data-search="salário recebimento">
+                <span class="transaction-icon green">
+                  <svg viewBox="0 0 24 24"><path d="M12 3v18M8 7.5C8 5.6 9.8 5 12 5s4 .9 4 2.5S14.2 10 12 10s-4 1-4 3 1.8 3 4 3 4-.9 4-2.5"/></svg>
+                </span>
+                <div class="transaction-info">
+                  <strong>Salário</strong>
+                  <span>Recebimento</span>
+                </div>
+                <time>Hoje, 09:15</time>
+                <strong class="amount positive">+ R$ 8.500,00</strong>
+              </article>
+              <article class="transaction" data-search="spotify entretenimento assinatura">
+                <span class="transaction-icon dark">
+                  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M7.5 10c3-1 6.5-.5 9 1M8 13c2.5-.8 5.5-.4 7.5.8M9 16c1.8-.5 3.8-.2 5.5.6"/></svg>
+                </span>
+                <div class="transaction-info">
+                  <strong>Spotify</strong>
+                  <span>Entretenimento</span>
+                </div>
+                <time>Ontem, 18:44</time>
+                <strong class="amount negative">- R$ 21,90</strong>
+              </article>
+              <article class="transaction" data-search="transferência joão pedro">
+                <span class="transaction-icon blue">
+                  <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 20c.5-4 3-6 7-6s6.5 2 7 6"/></svg>
+                </span>
+                <div class="transaction-info">
+                  <strong>João Pedro</strong>
+                  <span>Transferência recebida</span>
+                </div>
+                <time>18 Dez, 11:20</time>
+                <strong class="amount positive">+ R$ 350,00</strong>
+              </article>
+            </div>
+          </section>
+
+          <aside class="cards-panel">
+            <div class="panel-heading">
+              <div>
+                <p>Meus cartões</p>
+                <h3>Cartões ativos</h3>
+              </div>
+              <button class="dots-button" aria-label="Mais opções">•••</button>
+            </div>
+            <div class="bank-card">
+              <div class="card-top">
+                <span class="card-chip"></span>
+                <span class="card-brand">VISA</span>
+              </div>
+              <div class="card-number">•••• •••• •••• 4821</div>
+              <div class="card-bottom">
+                <div>
+                  <span>Nome</span>
+                  <strong>RICARDO MARTINS</strong>
+                </div>
+                <div>
+                  <span>Validade</span>
+                  <strong>09/29</strong>
+                </div>
+              </div>
+            </div>
+            <div class="card-controls">
+              <span class="active-dot"></span>
+              <span>Cartão ativo</span>
+              <button id="blockCard">Bloquear</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <div class="modal-overlay" id="transferModal" aria-hidden="true">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-heading">
+          <div>
+            <p>Nova transferência</p>
+            <h3 id="modalTitle">Transferir dinheiro</h3>
+          </div>
+          <button class="modal-close" id="closeModal" aria-label="Fechar">×</button>
+        </div>
+        <form id="transferForm">
+          <label>
+            Destinatário
+            <input id="recipient" type="text" placeholder="Nome ou chave PIX" required />
+          </label>
+          <label>
+            Valor
+            <div class="currency-input">
+              <span>R$</span>
+              <input id="amount" type="number" min="0.01" step="0.01" placeholder="0,00" required />
+            </div>
+          </label>
+          <button class="submit-button" type="submit">Continuar</button>
+        </form>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+    <script src="script.js"></script>
+  </body>
+</html>
